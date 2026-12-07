@@ -3,8 +3,9 @@ import mongoose, { Schema, Model, InferSchemaType } from "mongoose";
 const opts = { timestamps: true } as const;
 const oid = Schema.Types.ObjectId;
 
-function model<T>(name: string, schema: Schema<T>): Model<T> {
-  return (mongoose.models[name] as Model<T>) || mongoose.model<T>(name, schema);
+// Loosely typed on purpose: keeps strict builds from failing on Mongoose generic inference.
+function model(name: string, schema: any): Model<any> {
+  return (mongoose.models[name] as Model<any>) || mongoose.model<any>(name, schema);
 }
 
 /* ---------------- Admins ---------------- */

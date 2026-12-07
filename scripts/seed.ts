@@ -20,7 +20,7 @@ import {
 
 const RESET = process.argv.includes("--reset");
 const rnd = (a: number, b: number) => Math.floor(Math.random() * (b - a + 1)) + a;
-const pick = <T,>(a: T[]) => a[rnd(0, a.length - 1)];
+const pick = (a: any[]): any => a[rnd(0, a.length - 1)];
 const r2 = (n: number) => Math.round(n * 100) / 100;
 const daysAgo = (d: number, h = rnd(10, 22), m = rnd(0, 59)) => { const x = new Date(); x.setDate(x.getDate() - d); x.setHours(h, m, rnd(0, 59), 0); return x; };
 
@@ -126,10 +126,10 @@ async function main() {
   }
 
   /* Menu */
-  const cats = await MenuCategory.insertMany(CATEGORIES.map(([name, description], i) => ({ name, slug: `${slugify(name)}-demo`, description, sortOrder: i, active: true, ...D })));
-  const addons = await FoodAddon.insertMany(ADDONS.map(([name, price, isVeg]) => ({ name, price, isVeg, available: true, ...D })));
+  const cats: any[] = await MenuCategory.insertMany(CATEGORIES.map(([name, description], i) => ({ name, slug: `${slugify(name)}-demo`, description, sortOrder: i, active: true, ...D })));
+  const addons: any[] = await FoodAddon.insertMany(ADDONS.map(([name, price, isVeg]) => ({ name, price, isVeg, available: true, ...D })));
   const addonFor = (veg: boolean, cat: number) => addons.filter((a) => (veg ? a.isVeg : true) && (cat === 1 || cat === 2 ? ["Extra Gravy", "Raita", "Papad", "Extra Butter", "Boiled Egg"].includes(a.name) : cat === 3 ? ["Extra Butter", "Extra Cheese"].includes(a.name) : cat === 4 ? ["Ice Cream Scoop"] .includes(a.name) : []));
-  const items = await MenuItem.insertMany(DISHES.map(([name, c, veg, price, description, tags, flags, portions]) => ({
+  const items: any[] = await MenuItem.insertMany(DISHES.map(([name, c, veg, price, description, tags, flags, portions]) => ({
     name, slug: `${slugify(name)}-demo`, description, category: cats[c]._id, isVeg: veg, basePrice: price, portions: (portions ?? []).map(([n, p]) => ({ name: n, price: p })),
     addons: addonFor(veg, c).map((a) => a._id), customizations: c <= 2 ? [{ name: "Spice level", options: ["Mild", "Medium", "Hot"] }] : [],
     featured: flags.includes("f"), popular: flags.includes("p"), isNew: flags.includes("n"), available: name !== "Fish Amritsari", spiceLevel: c <= 2 ? rnd(1, 3) : 0, tags, views: rnd(40, 900), ...D,
@@ -145,11 +145,11 @@ async function main() {
   ]);
 
   /* Tables */
-  const tables = await Table.insertMany([["T1", 2], ["T2", 2], ["T3", 4], ["T4", 4], ["T5", 4], ["T6", 6], ["T7", 8], ["T8", 10]].map(([name, capacity]) => ({ name, capacity, active: true, ...D })));
+  const tables: any[] = await Table.insertMany([["T1", 2], ["T2", 2], ["T3", 4], ["T4", 4], ["T5", 4], ["T6", 6], ["T7", 8], ["T8", 10]].map(([name, capacity]) => ({ name, capacity, active: true, ...D })));
 
   /* Customers */
   const names = ["Aarav Sharma", "Meera Kapoor", "Rohan Patel", "Sneha Desai", "Imran Qureshi", "Priya Nair", "Karan Malhotra", "Ananya Iyer", "Vikram Singh", "Divya Reddy", "Farhan Ali", "Neha Joshi"];
-  const customers = await Customer.insertMany(names.map((name, i) => ({ name, email: `demo.customer${i + 1}@example.com`, phone: `98${rnd(10000000, 99999999)}`, registered: i % 3 !== 0, createdAt: daysAgo(rnd(1, 80)), ...D })));
+  const customers: any[] = await Customer.insertMany(names.map((name, i) => ({ name, email: `demo.customer${i + 1}@example.com`, phone: `98${rnd(10000000, 99999999)}`, registered: i % 3 !== 0, createdAt: daysAgo(rnd(1, 80)), ...D })));
 
   /* Orders (last 75 days, ~3 per day, increasing trend) */
   const sampleOrders: any[] = [], sampleItems: any[] = [], samplePayments: any[] = [];

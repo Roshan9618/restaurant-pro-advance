@@ -37,8 +37,8 @@ export default function TrackClient({ number, token, phone }: { number: string; 
   if (!data) return <div className="card h-48 animate-pulse" />;
   const o = data.order;
   const cancelled = o.status === "cancelled";
-  const flow = o.type === "takeaway" ? FLOW.filter((s) => s !== "out_for_delivery") : FLOW;
-  const idx = flow.indexOf(o.status as any);
+  const flow: string[] = o.type === "takeaway" ? FLOW.filter((s) => s !== "out_for_delivery") : [...FLOW];
+  const idx = flow.indexOf(o.status);
   const symbol = "₹";
 
   return (
