@@ -2,7 +2,8 @@ import { connectDB } from "./db";
 import { Coupon, MediaLibrary, MenuCategory, MenuItem, Review } from "@/models";
 import { demoScope } from "./scope";
 
-const plain = <T,>(x: T): T => JSON.parse(JSON.stringify(x));
+// Mongo documents -> plain JSON (safe to pass from server to client components). Typed any on purpose.
+const plain = (x: unknown): any => JSON.parse(JSON.stringify(x));
 
 const itemQuery = (filter: object, extra: object = {}) =>
   MenuItem.find({ ...filter, available: true, ...extra }).populate("addons", "name price isVeg available").populate("category", "name slug").lean();
