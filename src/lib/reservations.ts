@@ -16,7 +16,7 @@ export async function findFreeTable(opts: { date: string; startMinutes: number; 
   })
     .select("table")
     .lean();
-  const busy = new Set(overlapping.map((r) => String(r.table)));
+  const busy = new Set<string>(overlapping.map((r) => String(r.table)));
   return tables.find((t) => !busy.has(String(t._id))) ?? null;
 }
 

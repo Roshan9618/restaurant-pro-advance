@@ -28,10 +28,10 @@ export type PricedLine = {
 export async function priceLines(lines: CartLineInput[]): Promise<PricedLine[]> {
   if (!lines.length) throw new HttpError("Your cart is empty");
   const items = await MenuItem.find({ _id: { $in: lines.map((l) => l.itemId) } }).lean();
-  const byId = new Map(items.map((i) => [String(i._id), i]));
+  const byId = new Map<string, any>(items.map((i) => [String(i._id), i]));
   const addonIds = [...new Set(lines.flatMap((l) => l.addonIds ?? []))];
   const addons = addonIds.length ? await FoodAddon.find({ _id: { $in: addonIds } }).lean() : [];
-  const addonMap = new Map(addons.map((a) => [String(a._id), a]));
+  const addonMap = new Map<string, any>(addons.map((a) => [String(a._id), a]));
 
   return lines.map((l) => {
     const item = byId.get(l.itemId);

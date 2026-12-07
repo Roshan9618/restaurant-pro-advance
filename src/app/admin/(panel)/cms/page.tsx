@@ -5,7 +5,7 @@ import { Field, PageHeader } from "@/components/admin/ui";
 import ImageUpload from "@/components/admin/ImageUpload";
 import { useSettings } from "@/components/admin/useSettings";
 
-const KEYS = ["heroImageUrl", "heroTitle", "heroSubtitle", "welcomeMessage", "homepageSections", "story", "history", "mission", "vision", "qualityInfo", "chefs", "footerText", "navigation"];
+const KEYS = ["heroImageUrl", "storyImageUrl", "heroTitle", "heroSubtitle", "welcomeMessage", "homepageSections", "story", "history", "mission", "vision", "qualityInfo", "chefs", "footerText", "navigation"];
 const SECTIONS: Record<string, string> = { hero: "Hero banner", categories: "Food categories", featured: "Featured dishes", offers: "Special offers", popular: "Popular dishes", story: "Restaurant story", reviews: "Customer reviews", hours: "Opening hours & location" };
 const DEFAULT_NAV = [{ label: "Home", href: "/" }, { label: "Menu", href: "/menu" }, { label: "Offers", href: "/offers" }, { label: "Reserve", href: "/reservations" }, { label: "Gallery", href: "/gallery" }, { label: "About", href: "/about" }, { label: "Contact", href: "/contact" }];
 
@@ -41,6 +41,7 @@ export default function CMS() {
       </Card>
 
       <Card title="About us">
+        <ImageUpload label="Story / about photo" value={s.storyImageUrl} tag="story" onChange={(u) => set("storyImageUrl", u)} />
         <Field label="Restaurant story"><textarea className="input" rows={4} value={s.story ?? ""} onChange={(e) => set("story", e.target.value)} /></Field>
         <Field label="Restaurant history"><textarea className="input" rows={3} value={s.history ?? ""} onChange={(e) => set("history", e.target.value)} /></Field>
         <div className="grid gap-4 sm:grid-cols-2"><Field label="Mission"><textarea className="input" rows={3} value={s.mission ?? ""} onChange={(e) => set("mission", e.target.value)} /></Field><Field label="Vision"><textarea className="input" rows={3} value={s.vision ?? ""} onChange={(e) => set("vision", e.target.value)} /></Field></div>

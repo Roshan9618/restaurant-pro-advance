@@ -37,7 +37,7 @@ export const GET = adminRoute("manager", async (req) => {
       { $group: { _id: "$customer", orders: { $sum: 1 }, spent: { $sum: { $subtract: ["$total", "$refundedAmount"] } }, last: { $max: "$createdAt" } } }, { $sort: { spent: -1 } }, { $limit: 1000 },
     ]);
     const cs = await Customer.find({ _id: { $in: agg.map((a) => a._id) } }).select("name email phone createdAt").lean();
-    const m = new Map(cs.map((c) => [String(c._id), c]));
+    const m = new Map<string, any>(cs.map((c) => [String(c._id), c]));
     rows = agg.map((a) => { const c: any = m.get(String(a._id)); return { name: c?.name ?? "", email: c?.email ?? "", phone: c?.phone ?? "", orders: a.orders, total_spent: r2(a.spent), last_order: new Date(a.last).toISOString().slice(0, 10) }; });
   } else if (type === "orders") {
     const list = await Order.find({ ...filter, createdAt: time }).sort({ createdAt: -1 }).limit(10000).lean();

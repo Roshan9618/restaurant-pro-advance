@@ -11,14 +11,16 @@ const itemQuery = (filter: object, extra: object = {}) =>
 export async function getHomeData() {
   await connectDB();
   const { filter } = await demoScope();
-  const [categories, featured, popular, offers, reviews] = await Promise.all([
+  const [categories, featured, popular, offers, reviews, dishCount, ratingAgg] = await Promise.all([
     MenuCategory.find({ ...filter, active: true }).sort({ sortOrder: 1 }).lean(),
     itemQuery(filter, { featured: true }).limit(8),
     itemQuery(filter, { popular: true }).limit(8),
     Coupon.find({ ...filter, active: true, showOnSite: true, $or: [{ expiresAt: null }, { expiresAt: { $gt: new Date() } }] }).sort({ createdAt: -1 }).limit(4).lean(),
     Review.find({ ...filter, approved: true }).sort({ createdAt: -1 }).limit(9).lean(),
+    MenuItem.countDocuments({ ...filter, available: true }),
+    Review.aggregate([{ $match: { ...filter, approved: true } }, { $group: { _id: null, avg: { $avg: "$rating" }, n: { $sum: 1 } } }]),
   ]);
-  return plain({ categories, featured, popular, offers, reviews });
+  return plain({ categories, featured, popular, offers, reviews, dishCount, rating: ratingAgg[0] ? { avg: Math.round(ratingAgg[0].avg * 10) / 10, count: ratingAgg[0].n } : null });
 }
 
 export async function getOffers() {

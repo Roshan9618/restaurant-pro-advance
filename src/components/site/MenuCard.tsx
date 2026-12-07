@@ -10,7 +10,7 @@ import { pixel, track } from "@/lib/client/track";
 export type MenuItemDTO = {
   _id: string; name: string; description?: string; imageUrl?: string; isVeg: boolean; basePrice: number;
   portions?: { name: string; price: number }[]; addons?: { _id: string; name: string; price: number; available: boolean }[];
-  customizations?: { name: string; options: string[] }[]; available: boolean; featured?: boolean; popular?: boolean; isNew?: boolean; spiceLevel?: number;
+  customizations?: { name: string; options: string[] }[]; available: boolean; featured?: boolean; popular?: boolean; isNewArrival?: boolean; spiceLevel?: number;
   category?: { name: string; slug: string };
 };
 
@@ -20,7 +20,7 @@ const VegMark = ({ veg }: { veg: boolean }) => (
   </span>
 );
 
-export function MenuCard({ item, symbol = "₹" }: { item: MenuItemDTO; symbol?: string }) {
+export function MenuCard({ item, symbol = "₹", index = 0 }: { item: MenuItemDTO; symbol?: string; index?: number }) {
   const [open, setOpen] = useState(false);
   const from = item.portions?.length ? Math.min(...item.portions.map((p) => p.price)) : item.basePrice;
   const openItem = () => {
@@ -30,12 +30,13 @@ export function MenuCard({ item, symbol = "₹" }: { item: MenuItemDTO; symbol?:
   };
   return (
     <>
-      <motion.article initial={{ opacity: 0, y: 16 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: "-40px" }} className={`group card overflow-hidden ${!item.available ? "opacity-60" : ""}`}>
+      <motion.article initial={{ opacity: 0, y: 28 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: "-40px" }} transition={{ duration: 0.55, delay: (index % 4) * 0.08, ease: [0.22, 1, 0.36, 1] }} className={`group card card-lift overflow-hidden ${!item.available ? "opacity-60" : ""}`}>
         <button onClick={openItem} className="block w-full text-left" aria-label={`View ${item.name}`}>
           <div className="relative">
             <FoodImage src={item.imageUrl} alt={item.name} className="aspect-[4/3] w-full" />
+            <div className="pointer-events-none absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-black/35 to-transparent opacity-0 transition group-hover:opacity-100" />
             <div className="absolute left-3 top-3 flex gap-1.5">
-              {item.isNew && <span className="badge bg-blue-600 text-white">New</span>}
+              {item.isNewArrival && <span className="badge bg-blue-600 text-white">New</span>}
               {item.popular && <span className="badge bg-amber-500 text-white">Popular</span>}
               {item.featured && !item.popular && <span className="badge bg-brand-500 text-white">Chef's pick</span>}
             </div>

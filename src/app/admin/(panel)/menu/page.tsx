@@ -19,7 +19,7 @@ export default function MenuAdmin() {
 }
 
 /* ---------------- Dishes ---------------- */
-const blankItem = { name: "", description: "", category: "", imageUrl: "", imagePublicId: "", isVeg: true, basePrice: 0, portions: [] as { name: string; price: number }[], addons: [] as string[], customizations: [] as { name: string; options: string[] }[], available: true, featured: false, popular: false, isNew: false, spiceLevel: 0, tags: [] as string[] };
+const blankItem = { name: "", description: "", category: "", imageUrl: "", imagePublicId: "", isVeg: true, basePrice: 0, portions: [] as { name: string; price: number }[], addons: [] as string[], customizations: [] as { name: string; options: string[] }[], available: true, featured: false, popular: false, isNewArrival: false, spiceLevel: 0, tags: [] as string[] };
 
 function Items() {
   const [rows, setRows] = useState<any[]>([]);
@@ -49,7 +49,7 @@ function Items() {
     <Table head={["Dish", "Category", "Price", "Available", "Featured", ""]} empty="No dishes yet.">
       {rows.map((i) => (
         <tr key={i._id}>
-          <td className="px-4 py-3"><div className="flex items-center gap-3">{i.imageUrl ? <img src={i.imageUrl} alt="" className="h-10 w-10 rounded-lg object-cover" /> : <div className="h-10 w-10 rounded-lg bg-brand-50" />}<div><p className="font-semibold"><span className={`mr-1.5 inline-block h-2.5 w-2.5 rounded-full ${i.isVeg ? "bg-green-600" : "bg-red-600"}`} />{i.name}</p><p className="muted text-xs">{[i.popular && "Popular", i.isNew && "New"].filter(Boolean).join(" · ")}</p></div></div></td>
+          <td className="px-4 py-3"><div className="flex items-center gap-3">{i.imageUrl ? <img src={i.imageUrl} alt="" className="h-10 w-10 rounded-lg object-cover" /> : <div className="h-10 w-10 rounded-lg bg-brand-50" />}<div><p className="font-semibold"><span className={`mr-1.5 inline-block h-2.5 w-2.5 rounded-full ${i.isVeg ? "bg-green-600" : "bg-red-600"}`} />{i.name}</p><p className="muted text-xs">{[i.popular && "Popular", i.isNewArrival && "New"].filter(Boolean).join(" · ")}</p></div></div></td>
           <td className="px-4 py-3">{i.category?.name}</td>
           <td className="px-4 py-3">{inr(i.basePrice)}{!!i.portions?.length && <span className="muted text-xs"> +{i.portions.length} sizes</span>}</td>
           <td className="px-4 py-3"><input type="checkbox" checked={i.available} onChange={(e) => quick(i._id, { available: e.target.checked })} aria-label="Available" /></td>
@@ -99,7 +99,7 @@ function ItemForm({ init, cats, addons, onClose, onSaved }: { init: any; cats: a
 
         {!!addons.length && <div><span className="label">Available add-ons</span><div className="flex flex-wrap gap-2">{addons.map((a) => <label key={a._id} className={`cursor-pointer rounded-full border px-3 py-1 text-sm ${f.addons.includes(a._id) ? "border-brand-500 bg-brand-50" : "border-[rgb(var(--line))]"}`}><input type="checkbox" hidden checked={f.addons.includes(a._id)} onChange={(e) => set("addons", e.target.checked ? [...f.addons, a._id] : f.addons.filter((x: string) => x !== a._id))} />{a.name} (+₹{a.price})</label>)}</div></div>}
         <Field label="Search tags (comma separated)"><input className="input" value={f.tags.join(", ")} onChange={(e) => set("tags", e.target.value.split(",").map((s) => s.trim()).filter(Boolean))} /></Field>
-        <div className="flex flex-wrap gap-5 text-sm">{([["available", "Available"], ["featured", "Featured"], ["popular", "Popular"], ["isNew", "New arrival"]] as const).map(([k, l]) => <label key={k} className="flex items-center gap-2"><input type="checkbox" checked={!!f[k]} onChange={(e) => set(k, e.target.checked)} />{l}</label>)}</div>
+        <div className="flex flex-wrap gap-5 text-sm">{([["available", "Available"], ["featured", "Featured"], ["popular", "Popular"], ["isNewArrival", "New arrival"]] as const).map(([k, l]) => <label key={k} className="flex items-center gap-2"><input type="checkbox" checked={!!f[k]} onChange={(e) => set(k, e.target.checked)} />{l}</label>)}</div>
         {err && <p className="text-sm text-red-600" role="alert">{err}</p>}
         <button className="btn-primary" disabled={busy}>{busy ? "Saving…" : "Save dish"}</button>
       </form>

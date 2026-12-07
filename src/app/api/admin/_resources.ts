@@ -16,7 +16,7 @@ export const RESOURCES: Record<string, ResourceConfig> = {
   categories: { model: MenuCategory, fields: ["name", "description", "imageUrl", "sortOrder", "active"], searchFields: ["name"], sort: { sortOrder: 1 }, slugFrom: "name" },
   items: {
     model: MenuItem,
-    fields: ["name", "description", "category", "imageUrl", "imagePublicId", "isVeg", "basePrice", "portions", "addons", "customizations", "available", "featured", "popular", "isNew", "spiceLevel", "tags"],
+    fields: ["name", "description", "category", "imageUrl", "imagePublicId", "isVeg", "basePrice", "portions", "addons", "customizations", "available", "featured", "popular", "isNewArrival", "spiceLevel", "tags"],
     searchFields: ["name", "description"],
     sort: { createdAt: -1 },
     slugFrom: "name",

@@ -4,8 +4,9 @@ const opts = { timestamps: true } as const;
 const oid = Schema.Types.ObjectId;
 
 // Loosely typed on purpose: keeps strict builds from failing on Mongoose generic inference.
-function model(name: string, schema: any): Model<any> {
-  return (mongoose.models[name] as Model<any>) || mongoose.model<any>(name, schema);
+// Returns `any` so query results (.lean(), .find(), .aggregate()) never fail strict type-checking in `next build`.
+function model(name: string, schema: any): any {
+  return mongoose.models[name] || mongoose.model(name, schema);
 }
 
 /* ---------------- Admins ---------------- */
@@ -32,6 +33,7 @@ const SettingsSchema = new Schema(
     logoUrl: String,
     faviconUrl: String,
     heroImageUrl: String,
+    storyImageUrl: String,
     heroTitle: { type: String, default: "Taste the Tradition" },
     heroSubtitle: { type: String, default: "Fresh ingredients. Authentic recipes. Unforgettable evenings." },
     welcomeMessage: { type: String, default: "Welcome to our table." },
@@ -112,7 +114,7 @@ const MenuItemSchema = new Schema(
     available: { type: Boolean, default: true, index: true },
     featured: { type: Boolean, default: false, index: true },
     popular: { type: Boolean, default: false, index: true },
-    isNew: { type: Boolean, default: false },
+    isNewArrival: { type: Boolean, default: false },
     spiceLevel: { type: Number, min: 0, max: 3, default: 0 },
     tags: [String],
     views: { type: Number, default: 0 },

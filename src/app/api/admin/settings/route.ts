@@ -4,7 +4,7 @@ import { getSettings } from "@/lib/settings";
 
 // Everything an owner may edit from the Settings + CMS screens.
 const EDITABLE = [
-  "name", "tagline", "logoUrl", "faviconUrl", "heroImageUrl", "heroTitle", "heroSubtitle", "welcomeMessage", "story", "history", "mission", "vision", "qualityInfo",
+  "name", "tagline", "logoUrl", "faviconUrl", "heroImageUrl", "storyImageUrl", "heroTitle", "heroSubtitle", "welcomeMessage", "story", "history", "mission", "vision", "qualityInfo",
   "address", "mapEmbedUrl", "phone", "whatsapp", "email", "openingHours", "delivery", "tax", "currency", "currencySymbol", "theme", "homepageSections", "seo", "social",
   "footerText", "navigation", "chefs", "reservation", "payments", "demoMode",
 ];

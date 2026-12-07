@@ -24,6 +24,19 @@ const pick = (a: any[]): any => a[rnd(0, a.length - 1)];
 const r2 = (n: number) => Math.round(n * 100) / 100;
 const daysAgo = (d: number, h = rnd(10, 22), m = rnd(0, 59)) => { const x = new Date(); x.setDate(x.getDate() - d); x.setHours(h, m, rnd(0, 59), 0); return x; };
 
+// Unsplash stock photos (free to use, hot-linked). Replace with your own photos from Admin before launch.
+const IMG = (id: string, w = 900) => `https://images.unsplash.com/${id}?auto=format&fit=crop&w=${w}&q=75`;
+const POOLS: string[][] = [
+  ["photo-1555939594-58d7cb561ad1", "photo-1540189549336-e6e99c3679fe", "photo-1512621776951-a57141f2eefd"],
+  ["photo-1585937421612-70a008356fbe", "photo-1631452180519-c014fe946bc7", "photo-1565557623262-b51c2513a641", "photo-1601050690597-df0568f70950"],
+  ["photo-1563379091339-03b21ab4a4f8", "photo-1589302168068-964664d93dc0", "photo-1596797038530-2c107229654b"],
+  ["photo-1606491956689-2ea866880c84", "photo-1596797038530-2c107229654b"],
+  ["photo-1551024601-bec78aea704b", "photo-1578985545062-69928b1d9587", "photo-1567620905732-2d1ec7ab7445"],
+  ["photo-1495474472287-4d71bcdd2085", "photo-1544145945-f90425340c7e", "photo-1556679343-c7306c1976bc"],
+];
+const HERO_IMG = IMG("photo-1517248135467-4c7edcad34c4", 1920);
+const STORY_IMG = IMG("photo-1414235077428-338989a2e8c0", 1200);
+
 const CATEGORIES = [
   ["Starters", "Small plates to begin with"], ["Main Course", "Hearty curries and grills"], ["Biryani & Rice", "Slow-cooked and fragrant"],
   ["Breads", "Fresh from the tandoor"], ["Desserts", "Sweet endings"], ["Beverages", "Fresh juices, shakes and chai"],
@@ -85,11 +98,6 @@ async function wipeDemo() {
   ]);
 }
 
-function placeholderSvg(label: string, hue: number) {
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="hsl(${hue},70%,55%)"/><stop offset="1" stop-color="hsl(${(hue + 40) % 360},70%,35%)"/></linearGradient></defs><rect width="800" height="600" fill="url(#g)"/><text x="400" y="310" font-family="Georgia,serif" font-size="44" fill="white" text-anchor="middle" opacity=".92">${label}</text><text x="400" y="355" font-family="sans-serif" font-size="18" fill="white" text-anchor="middle" opacity=".7">Demo placeholder – upload your own photo</text></svg>`;
-  return `data:image/svg+xml;base64,${Buffer.from(svg).toString("base64")}`;
-}
-
 async function main() {
   await connectDB();
   await wipeDemo();
@@ -104,18 +112,24 @@ async function main() {
   const existing = await RestaurantSettings.findOne({ key: "main" });
   const branding = {
     name: "Saffron & Spice", tagline: "Where every plate tells a story", heroTitle: "Taste the Tradition",
-    heroSubtitle: "Slow-cooked curries, tandoor-fresh breads and biryani that keeps people coming back.", welcomeMessage: "Welcome to Saffron & Spice",
+    heroSubtitle: "Slow-cooked curries, tandoor-fresh breads and biryani that keeps people coming back.", welcomeMessage: "Welcome to Saffron & Spice", heroImageUrl: HERO_IMG, storyImageUrl: STORY_IMG,
     story: "Saffron & Spice began as a family kitchen with one rule: never rush the masala. Today we still grind our spices in-house, marinate overnight and cook every dish to order.\n\n(Demo text – replace from Admin → Website CMS.)",
     history: "Opened in 2012 as a 20-seater café, we grew one loyal table at a time into the neighbourhood's favourite for family dinners and celebrations.",
     mission: "Serve honest, freshly prepared food that makes every guest feel at home.", vision: "To be the most loved neighbourhood restaurant – known for flavour, warmth and consistency.",
     qualityInfo: "Fresh produce delivered daily. No artificial colours. Cooked in small batches. Hygiene audited quarterly.",
     address: "12, Market Road, Demo City – 400001", phone: "+91 98765 43210", whatsapp: "919876543210", email: "hello@saffronspice.example",
     openingHours: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"].map((day) => ({ day, open: "11:00", close: day === "Friday" || day === "Saturday" ? "23:30" : "23:00", closed: false })),
-    chefs: [{ name: "Chef Arjun Mehta", role: "Executive Chef", bio: "20 years across Delhi, Lucknow and Dubai kitchens." }, { name: "Chef Fatima Khan", role: "Head of Tandoor & Biryani", bio: "Keeper of the family dum recipes." }],
+    chefs: [{ name: "Chef Arjun Mehta", role: "Executive Chef", photoUrl: IMG("photo-1577219491135-ce391730fb2c", 700), bio: "20 years across Delhi, Lucknow and Dubai kitchens." }, { name: "Chef Fatima Khan", role: "Head of Tandoor & Biryani", photoUrl: IMG("photo-1583394293214-28ded15ee548", 700), bio: "Keeper of the family dum recipes." }],
     social: { instagram: "https://instagram.com/", facebook: "https://facebook.com/" },
   };
   if (!existing) await RestaurantSettings.create({ key: "main", ...branding, demoMode: true });
   else await RestaurantSettings.updateOne({ key: "main" }, { $set: { demoMode: true, ...(existing.story ? {} : branding) } });
+  if (existing) {
+    const fill: any = {};
+    if (!existing.heroImageUrl) fill.heroImageUrl = HERO_IMG;
+    if (!existing.storyImageUrl) fill.storyImageUrl = STORY_IMG;
+    if (Object.keys(fill).length) await RestaurantSettings.updateOne({ key: "main" }, { $set: fill });
+  }
   await PixelSettings.updateOne({ key: "main" }, { $setOnInsert: { key: "main" } }, { upsert: true });
 
   /* Admin */
@@ -126,13 +140,14 @@ async function main() {
   }
 
   /* Menu */
-  const cats: any[] = await MenuCategory.insertMany(CATEGORIES.map(([name, description], i) => ({ name, slug: `${slugify(name)}-demo`, description, sortOrder: i, active: true, ...D })));
+  const cats: any[] = await MenuCategory.insertMany(CATEGORIES.map(([name, description], i) => ({ name, slug: `${slugify(name)}-demo`, description, sortOrder: i, active: true, imageUrl: IMG(POOLS[i % POOLS.length][0], 500), ...D })));
   const addons: any[] = await FoodAddon.insertMany(ADDONS.map(([name, price, isVeg]) => ({ name, price, isVeg, available: true, ...D })));
   const addonFor = (veg: boolean, cat: number) => addons.filter((a) => (veg ? a.isVeg : true) && (cat === 1 || cat === 2 ? ["Extra Gravy", "Raita", "Papad", "Extra Butter", "Boiled Egg"].includes(a.name) : cat === 3 ? ["Extra Butter", "Extra Cheese"].includes(a.name) : cat === 4 ? ["Ice Cream Scoop"] .includes(a.name) : []));
-  const items: any[] = await MenuItem.insertMany(DISHES.map(([name, c, veg, price, description, tags, flags, portions]) => ({
+  const items: any[] = await MenuItem.insertMany(DISHES.map(([name, c, veg, price, description, tags, flags, portions], idx) => ({
+    imageUrl: IMG(POOLS[c % POOLS.length][idx % POOLS[c % POOLS.length].length]),
     name, slug: `${slugify(name)}-demo`, description, category: cats[c]._id, isVeg: veg, basePrice: price, portions: (portions ?? []).map(([n, p]) => ({ name: n, price: p })),
     addons: addonFor(veg, c).map((a) => a._id), customizations: c <= 2 ? [{ name: "Spice level", options: ["Mild", "Medium", "Hot"] }] : [],
-    featured: flags.includes("f"), popular: flags.includes("p"), isNew: flags.includes("n"), available: name !== "Fish Amritsari", spiceLevel: c <= 2 ? rnd(1, 3) : 0, tags, views: rnd(40, 900), ...D,
+    featured: flags.includes("f"), popular: flags.includes("p"), isNewArrival: flags.includes("n"), available: name !== "Fish Amritsari", spiceLevel: c <= 2 ? rnd(1, 3) : 0, tags, views: rnd(40, 900), ...D,
   })));
 
   /* Coupons */
@@ -196,8 +211,13 @@ async function main() {
   await ContactMessage.insertMany([{ name: "Kabir Anand", email: "kabir@example.com", subject: "Birthday party for 25", message: "Do you take group bookings for a birthday on the 20th?", ...D }, { name: "Isha Rao", phone: "9876500000", subject: "Catering", message: "Do you cater for office lunches?", ...D }]);
 
   /* Gallery (clearly marked placeholders) */
-  const gal: [string, string, number][] = [["food", "Signature Platter", 20], ["food", "Biryani", 35], ["food", "Tandoor Special", 10], ["interior", "Dining Hall", 210], ["interior", "Private Booth", 260], ["exterior", "Entrance", 150], ["events", "Live Music Night", 290], ["special", "Anniversary Dinner", 330]];
-  await MediaLibrary.insertMany(gal.map(([tag, label, hue], i) => ({ publicId: `demo/gallery-${i}`, url: placeholderSvg(label, hue), resourceType: "image", format: "svg", bytes: 1200, folder: "demo", tag: `gallery:${tag}`, uploadedBy: "seed" })));
+  const gal: [string, string, string][] = [
+    ["food", "Signature Platter", "photo-1555939594-58d7cb561ad1"], ["food", "Biryani", "photo-1563379091339-03b21ab4a4f8"], ["food", "Tandoor Special", "photo-1601050690597-df0568f70950"],
+    ["food", "Butter Chicken", "photo-1585937421612-70a008356fbe"], ["food", "Sweet Endings", "photo-1551024601-bec78aea704b"],
+    ["interior", "Dining Hall", "photo-1555396273-367ea4eb4db5"], ["interior", "Private Booth", "photo-1559339352-11d035aa65de"],
+    ["exterior", "Entrance", "photo-1552566626-52f8b828add9"], ["events", "Live Music Night", "photo-1466978913421-dad2ebd01d17"], ["special", "Anniversary Dinner", "photo-1600891964092-4316c288032e"],
+  ];
+  await MediaLibrary.insertMany(gal.map(([tag, , id], i) => ({ publicId: `demo/gallery-${i}`, url: IMG(id, 1000), resourceType: "image", format: "jpg", bytes: 120000, folder: "demo", tag: `gallery:${tag}`, uploadedBy: "seed" })));
 
   /* Analytics (sessions + events over 75 days, correlated with orders) */
   const sessions: any[] = [], events: any[] = [];

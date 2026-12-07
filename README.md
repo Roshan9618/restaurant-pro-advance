@@ -22,6 +22,11 @@ Without seeding, create the admin with `npm run create-admin` (uses `ADMIN_EMAIL
 
 > **Demo data:** every seeded record has `isDemo: true`. With **Settings → Demo mode ON** the site/admin show only demo data; with it **OFF** demo records are excluded from the site, orders, revenue, analytics and reports – demo revenue never mixes with real revenue. `npm run seed:reset` deletes demo data only. Seeded photos are neutral placeholders – upload your own in the admin.
 
+## Troubleshooting
+- **`MONGODB_URI is not set`** – the file must be named exactly `.env.local` (not `.env.local.txt`, not `.env.example`) and sit in the project root next to `package.json`; the line must be `MONGODB_URI=mongodb+srv://...` (no spaces around `=`).
+- **Atlas password with special characters** (`@ : / ? # %`) must be URL-encoded in the URI (`@` → `%40`).
+- **`MongooseServerSelectionError`** – add your IP in Atlas → Network Access.
+
 ## Environment variables
 
 | Variable | Required | Purpose |

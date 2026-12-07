@@ -23,7 +23,7 @@ export const GET = adminRoute("manager", async (req) => {
     { $match: { customer: { $in: rows.map((r) => r._id) }, ...filter, ...REVENUE_MATCH } },
     { $group: { _id: "$customer", orders: { $sum: 1 }, spent: { $sum: { $subtract: ["$total", "$refundedAmount"] } }, last: { $max: "$createdAt" } } },
   ]);
-  const map = new Map(stats.map((s) => [String(s._id), s]));
+  const map = new Map<string, any>(stats.map((s) => [String(s._id), s]));
   const data = rows.map((r) => ({ ...r, totalOrders: map.get(String(r._id))?.orders ?? 0, totalSpent: map.get(String(r._id))?.spent ?? 0, lastOrderAt: map.get(String(r._id))?.last ?? null }));
 
   if (sp.get("format") === "csv") {

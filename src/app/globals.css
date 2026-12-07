@@ -45,3 +45,20 @@ body { background: rgb(var(--bg)); color: rgb(var(--ink)); font-family: var(--fo
   .print-area, .print-area * { visibility: visible; }
   .print-area { position: absolute; inset: 0; padding: 16px; background: #fff; color: #000; }
 }
+
+/* ---------- Motion ---------- */
+@keyframes kenburns { from { transform: scale(1); } to { transform: scale(1.14) translate(-1.5%, -1%); } }
+@keyframes marquee { to { transform: translateX(-50%); } }
+@keyframes floaty { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-14px); } }
+@keyframes glow { 0%, 100% { box-shadow: 0 0 0 0 rgb(var(--brand-500) / 0.55); } 50% { box-shadow: 0 0 0 14px rgb(var(--brand-500) / 0); } }
+.animate-kenburns { animation: kenburns 24s ease-in-out infinite alternate; }
+.animate-marquee { animation: marquee 50s linear infinite; }
+.marquee:hover .animate-marquee { animation-play-state: paused; }
+.animate-floaty { animation: floaty 7s ease-in-out infinite; }
+.animate-glow { animation: glow 2.6s ease-in-out infinite; }
+.card-lift { transition: transform .35s cubic-bezier(.22,1,.36,1), box-shadow .35s; }
+.card-lift:hover { transform: translateY(-6px); box-shadow: 0 18px 40px -16px rgb(0 0 0 / .25); }
+@media (prefers-reduced-motion: reduce) {
+  .animate-kenburns, .animate-marquee, .animate-floaty, .animate-glow { animation: none; }
+  html { scroll-behavior: auto; }
+}

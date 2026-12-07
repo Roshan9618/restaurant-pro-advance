@@ -16,7 +16,7 @@ export const GET = publicRoute({ name: "menu", limit: 120 }, async (req) => {
   if (veg === "nonveg") q.isVeg = false;
   if (sp.get("featured") === "1") q.featured = true;
   if (sp.get("popular") === "1") q.popular = true;
-  if (sp.get("new") === "1") q.isNew = true;
+  if (sp.get("new") === "1") q.isNewArrival = true;
   const min = Number(sp.get("min")), max = Number(sp.get("max"));
   if (min || max) q.basePrice = { ...(min ? { $gte: min } : {}), ...(max ? { $lte: max } : {}) };
   const search = sp.get("q")?.trim().slice(0, 60);
