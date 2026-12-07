@@ -1,0 +1,47 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --brand-50: 255 247 237;
+  --brand-500: 194 65 12;
+  --brand-600: 154 52 18;
+  --brand-700: 124 45 18;
+  --bg: 253 252 250;
+  --surface: 255 255 255;
+  --ink: 28 25 23;
+  --muted: 120 113 108;
+  --line: 231 229 228;
+}
+.dark {
+  --bg: 12 10 9;
+  --surface: 28 25 23;
+  --ink: 250 250 249;
+  --muted: 168 162 158;
+  --line: 52 48 45;
+  --brand-50: 40 20 12;
+}
+
+html { scroll-behavior: smooth; }
+body { background: rgb(var(--bg)); color: rgb(var(--ink)); font-family: var(--font-sans), system-ui, sans-serif; }
+
+@layer components {
+  .btn { @apply inline-flex items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold transition active:scale-[.98] disabled:opacity-50 disabled:pointer-events-none; }
+  .btn-primary { @apply btn bg-brand-500 text-white hover:bg-brand-600 shadow-sm; }
+  .btn-ghost { @apply btn border border-[rgb(var(--line))] hover:bg-brand-50; }
+  .btn-sm { @apply px-3 py-1.5 text-xs; }
+  .btn-danger { @apply btn bg-red-600 text-white hover:bg-red-700; }
+  .card { @apply rounded-2xl border border-[rgb(var(--line))] bg-[rgb(var(--surface))] shadow-sm; }
+  .input { @apply w-full rounded-xl border border-[rgb(var(--line))] bg-[rgb(var(--surface))] px-3.5 py-2.5 text-sm outline-none transition focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20; }
+  .label { @apply mb-1 block text-xs font-medium text-[rgb(var(--muted))]; }
+  .muted { color: rgb(var(--muted)); }
+  .badge { @apply inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium; }
+  .container-x { @apply mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8; }
+  .h-display { font-family: var(--font-display), Georgia, serif; }
+}
+
+@media print {
+  body * { visibility: hidden; }
+  .print-area, .print-area * { visibility: visible; }
+  .print-area { position: absolute; inset: 0; padding: 16px; background: #fff; color: #000; }
+}
